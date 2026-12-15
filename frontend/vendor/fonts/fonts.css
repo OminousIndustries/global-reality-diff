@@ -1,0 +1,22 @@
+/* Local font faces — Inter + JetBrains Mono + Oxanium (latin, variable). Bundled; no CDN at runtime. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(/vendor/fonts/inter-100900-normal.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url(/vendor/fonts/jetbrains-mono-100800-normal.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Oxanium';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url(/vendor/fonts/oxanium-200800-normal.woff2) format('woff2');
+}

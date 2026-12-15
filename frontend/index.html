@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Global Reality Diff — Geo-Divergence Terminal</title>
+  <meta name="description" content="One query. Many countries. Simultaneously. Live geo-intelligence diff terminal powered by Oxylabs + local Qwen4." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2304060b'/%3E%3Cpath d='M16 3l11 6.5v13L16 29 5 22.5v-13z' fill='none' stroke='%2300E5FF' stroke-width='2'/%3E%3Cpath d='M16 3v26M5 9.5l22 13M27 9.5l-22 13' stroke='%2300E5FF' stroke-width='1' opacity='.45'/%3E%3Ccircle cx='16' cy='16' r='3.2' fill='%23FCEE0A'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/vendor/fonts/fonts.css" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="fx-grid" aria-hidden="true"></div>
+
+  <div class="app" id="app">
+
+    <!-- ============================================================ -->
+    <!-- TOP COMMAND BAR                                               -->
+    <!-- ============================================================ -->
+    <header class="topbar" id="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 44 44" width="100%" height="100%">
+            <path class="bm-hex" d="M22 3l16.5 9.5v19L22 41 5.5 31.5v-19z"/>
+            <path class="bm-wire" d="M22 3v38M5.5 12.5l33 19M38.5 12.5l-33 19"/>
+            <circle class="bm-ping" cx="22" cy="22" r="9"/>
+            <circle class="bm-core" cx="22" cy="22" r="4"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name glitch" data-text="GLOBAL REALITY DIFF">GLOBAL REALITY DIFF</div>
+          <div class="brand-sub">
+            <span class="signal-dot" id="signal-dot"></span>
+            <span id="brand-signal">SIGNAL LIVE</span>
+            <span class="brand-tag">// GEO-DIVERGENCE TERMINAL</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo-banner" id="demo-banner" hidden>
+        <span class="demo-banner-ico" aria-hidden="true">◈</span>
+        <span>DEMO MODE · sample data · no credits used</span>
+      </div>
+
+      <div class="topbar-right">
+        <button id="mode-pill" class="mode-pill" type="button" title="Toggle DEMO / LIVE mode">
+          <span class="mode-dot" aria-hidden="true"></span><span id="mode-label">DEMO</span>
+        </button>
+
+        <div class="counter-badge" id="counter-badge" title="Oxylabs API calls this session (real vs demo-simulated)">
+          <span class="counter-label">OXY CALLS</span>
+          <span class="counter-value mono" id="counter-real">0</span>
+          <span class="counter-demo mono" id="counter-demo" hidden></span>
+        </div>
+
+        <div class="conn-group" role="group" aria-label="Connection status">
+          <button class="conn-pill" id="conn-llm" type="button" title="Local LLM — click to re-test">
+            <span class="conn-dot" id="conn-llm-dot"></span><span id="conn-llm-label">Local LLM</span>
+          </button>
+          <button class="conn-pill" id="conn-oxylabs" type="button" title="Oxylabs — click to re-test">
+            <span class="conn-dot" id="conn-oxylabs-dot"></span><span id="conn-oxylabs-label">Oxylabs</span>
+          </button>
+        </div>
+
+        <button id="voice-btn" class="btn btn-ghost voice-btn" type="button" aria-pressed="false" data-state="off" title="Voice link — say “computer”, then “search for …”">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
+          Voice
+          <span class="voice-led" aria-hidden="true"></span>
+        </button>
+
+        <button id="inspect-btn" class="btn btn-ghost" type="button" title="Open the live API inspector">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7" stroke="currentColor" stroke-width="2" stroke-linecap="square" fill="none"/><circle cx="18.5" cy="16.5" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><line x1="21" y1="19" x2="23" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
+          Payloads
+          <span class="badge-count mono" id="inspect-count" hidden>0</span>
+        </button>
+
+        <button id="settings-btn" class="btn btn-icon" type="button" aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 24 24" width="1.15em" height="1.15em" aria-hidden="true"><path d="M12 15.5A3.5 3.5 0 1 0 12 8.5a3.5 3.5 0 0 0 0 7z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 13c.04-.32.06-.66.06-1s-.02-.68-.06-1l2-1.6-2-3.4-2.4 1a7.3 7.3 0 0 0-1.7-1L15 3.4h-4l-.3 2.6a7.3 7.3 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6c-.04.32-.06.66-.06 1s.02.68.06 1l-2 1.6 2 3.4 2.4-1c.5.4 1.1.74 1.7 1l.3 2.6h4l.3-2.6c.6-.26 1.2-.6 1.7-1l2.4 1 2-3.4-2-1.6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ============================================================ -->
+    <!-- MAIN CONTENT                                                  -->
+    <!-- ============================================================ -->
+    <main class="content" id="content">
+
+      <!-- ========================================================== -->
+      <!-- OPS DECK: console · targeting globe · uplink feed          -->
+      <!-- ========================================================== -->
+      <section class="deck" id="deck" data-phase="idle" aria-label="Operations deck">
+
+        <!-- LEFT: QUERY CONSOLE -->
+        <div class="panel console" id="console">
+          <div class="block">
+            <div class="block-head"><span class="idx">01</span>QUERY VECTOR</div>
+            <div class="prompt mono" aria-hidden="true"><b>grd@origin</b>:~$ diff --query</div>
+            <div class="searchbox" id="searchbox">
+              <span class="caret mono" aria-hidden="true">&gt;</span>
+              <input id="query-input" type="text" placeholder="same query, every region…"
+                     autocomplete="off" spellcheck="false" aria-label="Query" />
+            </div>
+            <div class="presets" id="presets" aria-label="Preset queries"></div>
+          </div>
+
+          <div class="block">
+            <div class="block-head"><span class="idx">02</span>PROTOCOL DEPTH</div>
+            <div class="stage-bar" id="stage-bar" role="tablist" aria-label="Pipeline stage"></div>
+            <div class="stage-caption mono" id="stage-caption"></div>
+          </div>
+
+          <div class="block block-launch">
+            <div class="block-head"><span class="idx">03</span>LAUNCH</div>
+            <dl class="launch-facts mono">
+              <div><dt>NODES</dt><dd id="lf-nodes">—</dd></div>
+              <div><dt>STAGE</dt><dd id="lf-stage">—</dd></div>
+              <div><dt>MODE</dt><dd id="lf-mode">—</dd></div>
+            </dl>
+            <button id="run-btn" class="btn btn-exec" type="button" data-streaming="false">
+              <span class="run-ico" aria-hidden="true"></span>
+              <span class="btn-label" id="run-btn-label">Execute Diff</span>
+              <span class="exec-kbd mono" aria-hidden="true">ENTER</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- CENTER: TARGETING GLOBE -->
+        <div class="panel globe-panel" id="map-panel" aria-label="Targeting globe">
+          <div class="globe-wrap" id="map-wrap">
+            <canvas id="globe-canvas" aria-label="Interactive globe — click a country boundary to lock or release it as an exit node"></canvas>
+
+            <div class="hud hud-tl mono" aria-hidden="true">
+              <div class="hud-row"><span>OP-ID</span><b id="hud-op">STANDBY</b></div>
+              <div class="hud-row"><span>QUERY</span><b id="hud-query">—</b></div>
+              <div class="hud-row"><span>PROTO</span><b id="hud-proto">—</b></div>
+              <div class="hud-row"><span>UPLINK</span><b id="hud-uplink">—</b></div>
+            </div>
+
+            <div class="hud hud-tr mono" aria-hidden="true">
+              <div class="hud-timer" id="hud-timer">T+00:00.0</div>
+              <div class="hud-row"><span>TUNNELS</span><b id="hud-tunnels">0/0</b></div>
+              <div class="hud-row"><span>LAST</span><b id="hud-last">—</b></div>
+            </div>
+
+            <div class="hud hud-bl">
+              <div class="hover-card mono" id="hover-card">
+                <span class="hc-title" id="hc-title">DRAG TO ROTATE · CLICK A TERRITORY TO LOCK</span>
+                <span class="hc-sub" id="hc-sub">SHIFT + SCROLL TO ZOOM</span>
+              </div>
+              <div class="zoom-ctl" role="group" aria-label="Globe zoom">
+                <button class="zbtn mono" id="zoom-in" type="button" aria-label="Zoom in">+</button>
+                <button class="zbtn mono" id="zoom-out" type="button" aria-label="Zoom out">−</button>
+                <button class="zbtn mono" id="zoom-reset" type="button" aria-label="Reset view" title="Reset view">⟲</button>
+              </div>
+            </div>
+
+            <div class="hud hud-br mono" aria-hidden="true">
+              <span class="lg"><i class="lg-dot lg-locked"></i>locked</span>
+              <span class="lg"><i class="lg-dot lg-active"></i>in flight</span>
+              <span class="lg"><i class="lg-dot lg-done"></i>200 OK</span>
+              <span class="lg"><i class="lg-dot lg-blocked"></i>blocked</span>
+              <span class="lg"><i class="lg-dot lg-unreached"></i>unreached</span>
+            </div>
+
+            <div class="op-banner" id="op-banner" hidden aria-hidden="true">
+              <div class="op-banner-kicker mono" id="op-banner-kicker"></div>
+              <div class="op-banner-text glitch" id="op-banner-text" data-text=""></div>
+            </div>
+          </div>
+
+          <div class="globe-foot">
+            <canvas class="scope" id="scope" aria-hidden="true"></canvas>
+            <span class="mono" id="run-meta">idle — no active run</span>
+          </div>
+        </div>
+
+        <!-- RIGHT: EXIT NODES + WIRE LOG -->
+        <div class="panel uplink" id="uplink">
+          <div class="block block-nodes">
+            <div class="block-head">
+              <span class="idx">04</span>EXIT NODES
+              <span class="block-count mono" id="node-count"></span>
+            </div>
+            <div class="node-search" id="node-search-box">
+              <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><line x1="16.5" y1="16.5" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
+              <input id="node-search" type="text" class="mono" placeholder="locate node — country · city · ISO"
+                     autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false"
+                     aria-controls="node-results" aria-label="Search exit-node countries" />
+              <div class="node-results" id="node-results" role="listbox" hidden></div>
+            </div>
+            <div class="node-list" id="node-list" aria-live="polite"></div>
+          </div>
+
+          <div class="block block-wire">
+            <div class="block-head">
+              <span class="idx">05</span>WIRE LOG
+              <span class="block-count mono" id="wire-count"></span>
+            </div>
+            <div class="wire mono" id="wire" aria-label="Live event stream"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================== -->
+      <!-- REALITY DIVERGENCE REACTOR                                 -->
+      <!-- ========================================================== -->
+      <section class="panel meter-panel" id="meter-panel" data-band="" aria-label="Reality divergence meter">
+        <div class="panel-head">
+          <div class="panel-title"><span class="title-accent" aria-hidden="true"></span>REALITY DIVERGENCE REACTOR</div>
+          <span class="head-sub mono">how far apart is the same query across regions?</span>
+          <span class="head-mini mono" id="meter-mini">AWAITING RUN</span>
+        </div>
+
+        <div class="meter-grid">
+          <div class="reactor" id="reactor">
+            <svg id="gauge-svg" viewBox="0 0 720 720" aria-hidden="true"></svg>
+            <div class="meter-readout">
+              <div class="meter-cap mono">DIVERGENCE INDEX</div>
+              <div class="meter-value is-idle" id="meter-value"><span id="meter-num">––</span><span class="pct" id="meter-pct" hidden>%</span></div>
+              <div class="meter-band" id="meter-band">AWAITING RUN</div>
+            </div>
+          </div>
+
+          <div class="meter-body">
+            <div class="synth-state" id="synth-state">
+              <div class="synth-idle" id="synth-idle">Idle — run a diff to measure cross-region divergence.</div>
+              <div class="synth-busy" id="synth-busy" hidden>
+                <span class="spinner" aria-hidden="true"></span>
+                <span>Synthesizing cross-region reality with <span class="mono accent-cyan-text" id="synth-model-name">Qwen4</span>…</span>
+              </div>
+              <div class="synth-error" id="synth-error" hidden></div>
+            </div>
+            <h2 class="exec-summary" id="exec-summary" hidden></h2>
+            <div class="chip-row" id="synth-meta" hidden></div>
+            <div class="warn-row" id="synth-warnings"></div>
+
+            <div class="band-legend" aria-hidden="true">
+              <span class="band band-consensus"><b>0–30</b>CONSENSUS</span>
+              <span class="band band-shift"><b>31–65</b>REGIONAL SHIFT</span>
+              <span class="band band-split"><b>66–100</b>ECHO CHAMBER / MAJOR SPLIT</span>
+            </div>
+
+            <div class="lattice-panels">
+              <div class="lat-block">
+                <div class="lat-head mono">HYPERLINK MATRIX <span>pairwise affinity 0–100</span></div>
+                <div class="matrix mono" id="matrix"></div>
+              </div>
+              <div class="lat-block">
+                <div class="lat-head mono">NODE DRIFT <span>distance from shared reality</span></div>
+                <div class="drift mono" id="drift"></div>
+              </div>
+            </div>
+            <div class="lattice-readout mono" id="lattice-readout">
+              Hyperlinks are derived from the synthesis: shared consensus points, exclusive blind spots, overlapping entities and sentiment.
+            </div>
+            <div class="link-legend mono" aria-hidden="true">
+              <span class="ll ll-sync"><i></i>SYNC</span>
+              <span class="ll ll-drift"><i></i>DRIFT</span>
+              <span class="ll ll-split"><i></i>SPLIT</span>
+              <span class="ll ll-dead"><i></i>NO SIGNAL</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- THREE-COLUMN INTELLIGENCE GRID -->
+      <section class="grid3" aria-label="Intelligence grid">
+        <div class="panel col-panel tone-green" id="col-consensus">
+          <div class="panel-head">
+            <div class="panel-title"><span class="title-accent accent-emerald" aria-hidden="true"></span>GLOBAL CONSENSUS</div>
+            <span class="col-count mono" id="count-consensus"></span>
+          </div>
+          <div class="col-body" id="consensus-list">
+            <div class="empty-state" id="consensus-empty">Awaiting analysis — run a diff to reveal what every region agrees on.</div>
+          </div>
+        </div>
+
+        <div class="panel col-panel tone-amber" id="col-blindspots">
+          <div class="panel-head">
+            <div class="panel-title"><span class="title-accent accent-amber" aria-hidden="true"></span>REGIONAL BLIND SPOTS</div>
+            <span class="col-count mono" id="count-blindspots"></span>
+          </div>
+          <div class="col-body" id="blindspot-list">
+            <div class="empty-state" id="blindspot-empty">Awaiting analysis — angles only 1–2 countries see will surface here.</div>
+          </div>
+        </div>
+
+        <div class="panel col-panel tone-cyan" id="col-regions">
+          <div class="panel-head">
+            <div class="panel-title"><span class="title-accent accent-cyan" aria-hidden="true"></span>PER-REGION BREAKDOWN</div>
+            <span class="col-count mono" id="count-regions"></span>
+          </div>
+          <div class="col-body" id="region-list">
+            <div class="empty-state" id="regions-empty">Regions appear here the moment a run starts firing.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISUAL PROOF STRIP (STAGE 3) -->
+      <section class="panel proof-panel tone-violet" id="proof-panel" aria-label="Visual proof strip">
+        <div class="panel-head">
+          <div class="panel-title"><span class="title-accent accent-violet" aria-hidden="true"></span>VISUAL PROOF STRIP <span class="proof-stage-chip">STAGE 3</span></div>
+          <span class="col-count mono" id="proof-count"></span>
+        </div>
+        <div class="proof-overall" id="proof-overall" hidden>
+          <span class="proof-overall-tag">VISUAL COMPARISON</span>
+          <span id="proof-overall-text"></span>
+        </div>
+        <div class="proof-track" id="proof-track">
+          <div class="empty-state" id="proof-empty">Stage 3 armed — full-resolution localized screenshots appear here after a Vision run.</div>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <span class="mono" id="foot-run">global-reality-diff</span>
+        <span class="foot-right mono">FastAPI + SSE · Oxylabs Web API · local Qwen4 (SGLang) · zero-build SPA</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- BACKDROP + DRAWERS + LIGHTBOX + TOASTS                       -->
+  <!-- ============================================================ -->
+  <div class="backdrop" id="backdrop" hidden></div>
+
+  <!-- SETTINGS DRAWER -->
+  <aside class="drawer" id="drawer-settings" aria-label="Settings" aria-hidden="true">
+    <div class="drawer-head">
+      <div class="drawer-title">SETTINGS <span class="drawer-sub">runtime · non-secret</span></div>
+      <button class="btn btn-icon drawer-close" data-close="settings" type="button" aria-label="Close settings">
+        <svg viewBox="0 0 24 24" width="1.1em" height="1.1em" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <label class="field">
+        <span class="field-label mono">LOCAL_LLM_BASE_URL</span>
+        <input id="set-baseurl" type="text" class="mono" spellcheck="false" />
+      </label>
+      <label class="field">
+        <span class="field-label mono">LOCAL_LLM_MODEL</span>
+        <input id="set-model" type="text" class="mono" spellcheck="false" />
+      </label>
+      <div class="field">
+        <span class="field-label mono">LOCAL_LLM_REASONING_EFFORT</span>
+        <select id="set-effort" class="mono">
+          <option value="off">off</option>
+          <option value="low">low</option>
+          <option value="high">high</option>
+          <option value="xhigh">xhigh</option>
+        </select>
+      </div>
+      <div class="field field-row">
+        <span class="field-label mono">DEMO_MODE</span>
+        <button class="switch" id="set-demo" type="button" role="switch" aria-checked="false" aria-label="Demo mode">
+          <span class="knob" aria-hidden="true"></span>
+        </button>
+        <span class="switch-note" id="set-demo-note">Sample results · no Oxylabs calls</span>
+      </div>
+      <div class="field field-row" id="demo-ai-row">
+        <span class="field-label mono">Use local AI in demo</span>
+        <button class="switch" id="set-demo-ai" type="button" role="switch" aria-checked="false" aria-label="Use local AI in demo">
+          <span class="knob" aria-hidden="true"></span>
+        </button>
+        <span class="switch-note">Send sample results to your model for this tab. Start with Stage 1 for text.</span>
+      </div>
+
+      <div class="drawer-actions">
+        <button class="btn btn-primary" id="settings-save" type="button">Save Settings</button>
+        <span class="save-confirm" id="settings-saved" hidden>
+          <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg>
+          Saved
+        </span>
+      </div>
+
+      <hr class="rule" />
+
+      <div class="drawer-actions">
+        <button class="btn btn-ghost" id="settings-test" type="button">Test Connections</button>
+        <button class="btn btn-ghost btn-danger" id="settings-reset" type="button">Reset Session Counter</button>
+      </div>
+      <div class="test-cards" id="test-cards"></div>
+
+      <hr class="rule" />
+
+      <div class="secret-badges">
+        <div class="secret-badge">
+          <span class="mono secret-name">OXYLABS_WEB_API_KEY</span>
+          <span class="secret-lock">
+            <svg viewBox="0 0 24 24" width="0.95em" height="0.95em" aria-hidden="true"><rect x="5" y="10" width="14" height="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            server-side only
+          </span>
+          <span class="secret-state" id="secret-oxylabs"></span>
+        </div>
+        <div class="secret-badge">
+          <span class="mono secret-name">LOCAL_LLM_API_KEY</span>
+          <span class="secret-lock">
+            <svg viewBox="0 0 24 24" width="0.95em" height="0.95em" aria-hidden="true"><rect x="5" y="10" width="14" height="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            server-side only
+          </span>
+          <span class="secret-state" id="secret-llm"></span>
+        </div>
+        <p class="secret-note">
+          Keys live only in the server environment / gitignored <span class="mono">.env</span>. They are never
+          sent to the browser, never logged, never echoed by any endpoint — only boolean
+          <span class="mono">*_configured</span> flags are.
+        </p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- API INSPECTOR DRAWER -->
+  <aside class="drawer drawer-wide" id="drawer-inspector" aria-label="API inspector" aria-hidden="true">
+    <div class="drawer-head">
+      <div class="drawer-title">API INSPECTOR <span class="drawer-sub">live · sanitized · never leaks secrets</span></div>
+      <button class="btn btn-icon drawer-close" data-close="inspector" type="button" aria-label="Close inspector">
+        <svg viewBox="0 0 24 24" width="1.1em" height="1.1em" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
+      </button>
+    </div>
+    <div class="tabs" id="insp-tabs" role="tablist">
+      <button class="tab active" data-tab="oxylabs" type="button" role="tab">Oxylabs Payloads <span class="tab-count mono" id="tc-oxylabs"></span></button>
+      <button class="tab" data-tab="markdown" type="button" role="tab">HTML → Markdown <span class="tab-count mono" id="tc-markdown"></span></button>
+      <button class="tab" data-tab="sse" type="button" role="tab">SSE Event Log <span class="tab-count mono" id="tc-sse"></span></button>
+      <button class="tab" data-tab="reasoning" type="button" role="tab">Model Reasoning <span class="tab-count mono" id="tc-reasoning"></span></button>
+      <div class="insp-filter" id="insp-filter" role="group" aria-label="Payload scope filter">
+        <button class="filter-pill active" data-filter="oxylabs" type="button" title="Only Oxylabs /v1/search + /v1/scrape payloads">Oxylabs</button>
+        <button class="filter-pill" data-filter="llm" type="button" title="Local /chat/completions + local baseline probes">LLM</button>
+        <button class="filter-pill" data-filter="all" type="button" title="Everything captured this run">All</button>
+      </div>
+    </div>
+    <div class="drawer-body insp-body">
+      <div class="tab-panel active" id="tab-oxylabs" role="tabpanel"></div>
+      <div class="tab-panel" id="tab-markdown" role="tabpanel"></div>
+      <div class="tab-panel" id="tab-sse" role="tabpanel"></div>
+      <div class="tab-panel" id="tab-reasoning" role="tabpanel"></div>
+    </div>
+  </aside>
+
+  <!-- VISUAL PROOF LIGHTBOX -->
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Screenshot lightbox">
+    <div class="lb-head">
+      <div class="lb-id">
+        <span class="country-badge lg-badge" id="lb-badge">--</span>
+        <span class="mono" id="lb-title"></span>
+      </div>
+      <div class="lb-controls">
+        <button class="btn btn-ghost btn-sm" id="lb-zoom" type="button">Zoom: Fit</button>
+        <a class="btn btn-ghost btn-sm" id="lb-source" href="#" target="_blank" rel="noopener noreferrer">Source ↗</a>
+        <button class="btn btn-icon" id="lb-close" type="button" aria-label="Close lightbox">
+          <svg viewBox="0 0 24 24" width="1.1em" height="1.1em" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="lb-main">
+      <div class="lb-stage-area">
+        <button class="lb-nav prev" id="lb-prev" type="button" aria-label="Previous country">‹</button>
+        <div class="lb-stage" id="lb-stage"><img id="lb-img" alt="Full-resolution localized screenshot" /></div>
+        <button class="lb-nav next" id="lb-next" type="button" aria-label="Next country">›</button>
+      </div>
+      <aside class="lb-side" id="lb-side" aria-label="AI analysis for this region"></aside>
+    </div>
+    <div class="lb-foot">
+      <span class="mono" id="lb-meta"></span>
+      <span class="lb-hint">← / → navigate · Esc close · click image to toggle zoom</span>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <!-- ================= VOICE LINK ================= -->
+  <aside class="vox" id="vox" data-state="off" data-speaking="false" aria-label="Voice link" hidden>
+    <div class="vox-core" aria-hidden="true">
+      <span class="vox-ring"></span><span class="vox-ring r2"></span><span class="vox-dot"></span>
+    </div>
+    <div class="vox-body">
+      <div class="vox-head mono">
+        <span class="vox-state" id="vox-state">STANDBY</span>
+        <span class="vox-hint" id="vox-hint">say “computer”</span>
+        <span class="vox-engine" id="vox-engine"></span>
+      </div>
+      <div class="vox-line vox-you"><span class="vox-who mono">YOU</span><span class="vox-text" id="vox-heard">…</span></div>
+      <div class="vox-line vox-cpu" aria-live="polite"><span class="vox-who mono">CPU</span><span class="vox-text" id="vox-said">…</span></div>
+    </div>
+    <canvas class="vox-wave" id="vox-wave" aria-hidden="true"></canvas>
+    <button class="vox-close" id="vox-close" type="button" aria-label="Close the voice link" title="Close the voice link">✕</button>
+  </aside>
+
+  <div class="fx-scan" aria-hidden="true"></div>
+
+  <script src="/vendor/d3.v7.js"></script>
+  <script src="/vendor/topojson-client.v3.min.js"></script>
+  <script src="/globe.js"></script>
+  <script src="/meter.js"></script>
+  <script src="/voice.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
